@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendientes de Pago - IndexedDB</title>
+    <!-- Import Google Fonts for better aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Pendientes de Pago</h1>
+            <span class="variant-badge">IndexedDB (Persiste en base de datos del navegador)</span>
+        </header>
+        
+        <aside class="panel">
+            <h2 class="panel-title">Nuevo Pendiente</h2>
+            <div id="form-error" class="error-container"></div>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <input type="text" id="descripcion" class="form-control" placeholder="Ej. Pago de luz" required>
+                </div>
+                <div class="form-group">
+                    <label for="monto">Monto (MXN)</label>
+                    <input type="number" id="monto" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="prioridad">Prioridad</label>
+                    <select id="prioridad" class="form-control" required>
+                        <option value="alta">Alta</option>
+                        <option value="media" selected>Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fechaLimite">Fecha Límite</label>
+                    <input type="date" id="fechaLimite" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Agregar Pendiente</button>
+            </form>
+        </aside>
+        
+        <main class="panel">
+            <h2 class="panel-title">Lista de Pendientes</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <span>Total Registrado</span>
+                    <strong id="stat-total-amount">$0.00</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Total Pendiente</span>
+                    <strong id="stat-pending-amount">$0.00</strong>
+                </div>
+            </div>
+            <ul id="payments-list" class="payments-list">
+                <!-- Se renderizará dinámicamente -->
+            </ul>
+        </main>
+    </div>
+    
+    <!-- ES Module import -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
