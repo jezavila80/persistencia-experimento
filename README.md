@@ -1,62 +1,91 @@
 # Pendientes de Pago - Experimento de Persistencia
 
-Este proyecto es una aplicación web (SPA) minimalista en **Vanilla JavaScript** (sin frameworks) diseñada como un experimento para comparar cuatro métodos diferentes de persistencia de datos en el frontend.
+Este proyecto es una aplicación web (SPA) minimalista en **Vanilla JavaScript** (sin frameworks) diseñada como un experimento y caso de estudio para comparar detalladamente cuatro métodos diferentes de persistencia de datos en el frontend.
 
-## Objetivo del Proyecto
+## Descripción General del Proyecto
 
-Demostrar cómo se almacena la misma estructura de datos ("Pendientes de Pago") a través de cuatro niveles distintos de persistencia en el navegador, manteniendo exactamente la misma Interfaz de Usuario (UI) y Reglas de Negocio en cada variante.
+El objetivo es demostrar cómo se almacena y administra la misma estructura de datos a través de cuatro niveles distintos de persistencia nativa en el navegador, manteniendo exactamente la misma Interfaz de Usuario (UI) y las mismas Reglas de Negocio en cada iteración del experimento.
 
-## Arquitectura
+## Funcionalidades Principales
 
-El proyecto sigue una estructura modular rigurosa separando la UI y la Lógica del "Contrato de Almacenamiento":
+- **Gestión de Pendientes (CRUD):** Agregar, eliminar y marcar pagos como pagados o pendientes.
+- **Pagos a Meses (Cuotas):** Al activar la opción "A meses", la aplicación divide el monto ingresado para generar pagos sucesivos, agregando indicadores visuales consecutivos (ej. `1/6`, `2/6`) en la lista.
+- **Calendario Visual Interactivo:** Un calendario mensual con navegación integrada que detecta y marca los días en donde existen cargos pendientes, mostrando una insignia con el total de cobros para cada día.
+- **Panel de Estadísticas Dinámicas:** Contadores en tiempo real que calculan automáticamente el *Total Registrado* (dinero), el *Total Pendiente* y la cantidad total de pagos vigentes.
 
-- `shared/`
-  Contiene la UI compartida, la hoja de estilos (`css/styles.css`), los validadores de formularios, utilerías de fecha y moneda, y los modelos.
-  
-- `variante-01-memoria/`
-  Almacena los datos en un Array de JavaScript. No hay persistencia de estado real.
+## Requisitos Técnicos
 
-- `variante-02-localstorage/`
-  Implementa `localStorage`. Los datos persisten de forma indefinida en el navegador.
+- Un navegador web moderno (lanzado posteriormente a 2018) con soporte para ES Modules (`<script type="module">`).
+- Soporte nativo para APIs web: `localStorage`, `sessionStorage` e `IndexedDB`.
+- **Servidor Local Estático** (obligatorio para la ejecución debido a políticas `CORS`).
 
-- `variante-03-sessionstorage/`
-  Implementa `sessionStorage`. Los datos persisten sólo mientras dura la sesión (hasta que se cierra la pestaña o ventana).
+## Árbol de Carpetas y Archivos
 
-- `variante-04-indexeddb/`
-  Implementa la API `IndexedDB`. Orientada a grandes volúmenes de datos con índices estructurados en almacenes de objetos (Object Stores).
+```text
+persistencia-experimento/
+├── README.md                      # Documentación principal del proyecto
+├── shared/                        # 🧠 Núcleo compartido (Reglas de negocio y UI)
+│   ├── css/
+│   │   └── styles.css             # Hoja de estilos global, temas oscuros y responsividad
+│   └── js/
+│       ├── model.js               # Clase constructor 'PendingPayment'
+│       ├── ui.js                  # Manejo centralizado del DOM (Calendario, Lista, Formulario)
+│       ├── utils.js               # Utilidades helpers (Formateo de moneda, UI UUIDs)
+│       └── validators.js          # Lógica para validación segura de formularios
+├── variante-01-memoria/           # 📦 Arreglos volátiles JS
+│   ├── index.html                 # Vista HTML común
+│   └── js/
+│       ├── app.js                 # Controlador del ciclo de vida
+│       └── storage.js             # Implementación transitoria en memoria
+├── variante-02-localstorage/      # 📦 API localStorage
+│   ├── index.html
+│   └── js/
+│       ├── app.js
+│       └── storage.js             # Implementación persistente sin caducidad
+├── variante-03-sessionstorage/    # 📦 API sessionStorage
+│   ├── index.html
+│   └── js/
+│       ├── app.js
+│       └── storage.js             # Implementación persistente atada a la pestaña
+└── variante-04-indexeddb/         # 📦 API IndexedDB
+    ├── index.html
+    └── js/
+        ├── app.js
+        └── storage.js             # Implementación de base de datos embebida asíncrona
+```
 
-## Tabla Comparativa
+## Tabla Comparativa de Persistencia
 
-| Tipo de Persistencia | Persiste al Recargar Pág. | Persiste al Cerrar Pestaña | Persiste al Cerrar Naveg. | Límite Aproximado | Recomendación de Uso |
+| Tipo de Persistencia | Sobrevive a F5 (Recarga) | Sobrevive a Cerrar Pestaña | Sobrevive Cerrar Navegador | Límite Aproximado | Recomendación de Uso |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| **01. Memoria (Variables)** | ❌ No | ❌ No | ❌ No | RAM de la Máquina | Cálculo temporal, variables de paso estricto, estado Reactivo que deba reiniciarse siempre. |
-| **02. `localStorage`** | ✅ Sí | ✅ Sí | ✅ Sí | ~5 MB | Preferencias de usuario, carritos de compras básicos, tokens limitados, UI themes. |
-| **03. `sessionStorage`** | ✅ Sí | ❌ No | ❌ No | ~5 MB | Formularios multi-pasos que no deben reanudarse luego de cerrar, datos ultra volátiles. |
-| **04. `IndexedDB`** | ✅ Sí | ✅ Sí | ✅ Sí | Cientos de MB / GBs | Aplicaciones Offline-First, PWA, Caching agresivo de Recursos, Bases de Datos Relacionales (NoSQL) dentro del Frontend. |
+| **01. Memoria (Variables)** | ❌ No | ❌ No | ❌ No | RAM del usuario | Interacciones temporales, carruseles, estado local UI. |
+| **02. `localStorage`** | ✅ Sí | ✅ Sí | ✅ Sí | ~5 MB | Preferencias de usuario, carritos de compras ligeros, tokens. |
+| **03. `sessionStorage`** | ✅ Sí | ❌ No | ❌ No | ~5 MB | Pasos de formularios multi-pantalla, workflows estrictos en sesión. |
+| **04. `IndexedDB`** | ✅ Sí | ✅ Sí | ✅ Sí | Cientos de MB / GB | Progressive Web Apps (PWA), Offline-First Apps, Cache masivo. |
 
-## Cómo Ejecutar el Proyecto
+## Pasos de Instalación y Ejecución Local
 
-Dado que la aplicación se construyó usando **ES Modules** (`import` / `export`), por motivos de seguridad que imponen los navegadores (política de origen único y CORS), el código **no funcionará si simplemente abres los archivos `index.html` haciendo doble clic en ellos**.
+Dado que el código se fragmentó como **ES Modules** para emular una arquitectura empresarial sin bundlers como Webpack/Vite, no puedes hacer doble clic en los `.html`. Es necesario servir el proyecto vía HTTP.
 
-**DEBES usar un servidor web local estático**.
+### Servidor Local Recomendado
 
-### Instrucciones Recomendadas (Live Server - VS Code)
-Si estás en **Visual Studio Code**:
-1. Instala la extensión **Live Server**.
-2. Abre la carpeta `persistencia-experimento` como raíz de tu Workspace en VS Code.
-3. Haz clic derecho en *cualquier* `index.html` dentro de cada variante y selecciona **"Open with Live Server"**.
+Si tienes Node.js instalado, puedes usar el paquete `serve` de npm:
+```bash
+# Ejecuta estó en la terminal en la raíz del proyecto
+npx serve -l 9090 .
+```
+1. Una vez ejecutado, abre tu navegador en `http://localhost:9090`.
+2. Verás una lista de directorios. Entra en cualquiera de las carpetas `variante-*` para abrir la aplicación.
 
-### Instrucciones Alternativas (Localhost por Terminal)
-1. Abre tu terminal (Powershell/CMD/Bash) dentro del directorio del proyecto (`persistencia-experimento`).
-2. Usa un servidor local de Node o Python.
-   - Si tienes **Node.js**:
-     Ejecuta `npx serve .` y navega en tu navegador a `http://localhost:3000`.
-   - Si tienes **Python**:
-     Ejecuta `python -m http.server 8000` y visita `http://localhost:8000` en tu navegador.
-3. Haz clic en las carpetas de las variantes desde el índice del directorio de tu navegador web para probarlas individualmente.
+### Alternativas Rápidas
+- **VS Code:** Descargar la extensión de *Live Server*, abrir el folder raíz y darle clic derecho -> "Open con Live Server" a cualquier `index.html`.
+- **Python:** Abre la terminal en el proyecto y ejecuta `python -m http.server 8000` (luego ve a `http://localhost:8000`).
 
-## Probando el Experimento 🧪
-1. Agrega Pendientes de Pago en las 4 variantes.
-2. Cierra las pestañas donde tienes abierto "Memoria" y "SessionStorage" y ábrelas de nuevo. Contempla el resultado.
-3. Reinicia tu navegador y visita la variante "LocalStorage" e "IndexedDB".
-4. Usa tus herramientas de desarrollador (`F12`), y en la pestaña `Application` (o `Storage` en Firefox), inspecciona gráficamente cómo están almacenados los datos bajo las ramas *Local Storage*, *Session Storage* e *IndexedDB*.
+## Ejemplos de Uso en el Experimento
+
+Para sacar provecho del experimento de análisis de comportamiento de la persistencia:
+
+1. **Apertura paralela:** Abre las variables `variante-01-memoria/` y `variante-03-sessionstorage/` en dos pestañas diferentes.
+2. **Creación con Meses:** Registra un cobro a "6 meses" en ambas aplicaciones para visualizar la propagación de cuotas (ej. `1/6`, `2/6`) en el calendario y lista a lo largo de los meses.
+3. **Prueba de Fuego (F5):** Refresca la ventana de la Memoria. Verás que los datos desaparecen irrevocablemente del modelo DOM, mientras que Session Storage sobrevive íntegro.
+4. **Ciclo final:** Cierra por completo la pestaña de Session Storage y vuelve a entrar localmente al enlace, notarás que tus datos ahora fueron eliminados porque el hilo conductor de la sesión murió. Si usaras IndexedDB (`variante-04`), el archivo se hubiera guardado permanentemente incluso apagando la PC.

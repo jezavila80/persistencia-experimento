@@ -1,6 +1,6 @@
 import { PendingPayment } from '../../shared/js/model.js';
 import { validatePaymentForm } from '../../shared/js/validators.js';
-import { renderPaymentsList, showError, clearForm } from '../../shared/js/ui.js';
+import { renderPaymentsList, showError, clearForm, renderCalendar, initFormUI } from '../../shared/js/ui.js';
 import * as storage from './storage.js';
 
 let payments = [];
@@ -9,6 +9,7 @@ const loadPayments = async () => {
     try {
         payments = await storage.getAll();
         renderPaymentsList(payments, togglePayment, deletePayment);
+        renderCalendar(payments);
     } catch (error) {
         console.error("Error cargando pendientes:", error);
     }
@@ -30,15 +31,48 @@ const handleAddPayment = async (e) => {
         return;
     }
     
-    const newPayment = new PendingPayment(
-        data.descripcion, 
-        data.monto, 
-        data.prioridad, 
-        data.fechaLimite
-    );
+    const isMeses = document.getElementById('es-meses').checked;
+    const cantidadMeses = parseInt(document.getElementById('cantidad-meses').value) || 1;
     
+    if (isMeses && cantidadMeses < 2) {
+        showError('form-error', 'La cantidad de meses debe ser mayor a 1.');
+        return;
+    }
+
     try {
-        await storage.add(newPayment);
+        if (isMeses) {
+            const montoDividido = data.monto / cantidadMeses;
+            const [year, month, day] = data.fechaLimite.split('-').map(Number);
+            
+            for (let i = 0; i < cantidadMeses; i++) {
+                // Avanzamos 'i' meses desde la fecha elegida
+                const d = new Date(year, month - 1 + i, day);
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const fechaCalculada = `${d.getFullYear()}-${m}-${dd}`;
+                
+                const newPayment = new PendingPayment(
+                    data.descripcion, 
+                    montoDividido, 
+                    data.prioridad, 
+                    fechaCalculada,
+                    false,
+                    null,
+                    i + 1,
+                    cantidadMeses
+                );
+                await storage.add(newPayment);
+            }
+        } else {
+            const newPayment = new PendingPayment(
+                data.descripcion, 
+                data.monto, 
+                data.prioridad, 
+                data.fechaLimite
+            );
+            await storage.add(newPayment);
+        }
+        
         clearForm('payment-form');
         document.getElementById('prioridad').value = 'media';
         await loadPayments();
@@ -68,6 +102,7 @@ const deletePayment = async (id) => {
 
 // Initialization
 document.addEventListener('DOMContentLoaded', () => {
+    initFormUI();
     const form = document.getElementById('payment-form');
     if (form) {
         form.addEventListener('submit', handleAddPayment);

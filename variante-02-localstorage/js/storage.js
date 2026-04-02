@@ -33,6 +33,11 @@ export const update = async (id, updatedItem) => {
     throw new Error('Elemento no encontrado');
 };
 
+/**
+ * Elimina un elemento de la lista de pendientes de pago.   
+ * @param { string} id El identificador del elemento a eliminar.
+ * @returns {Promise<boolean>} Una promesa que se resuelve con true si el elemento fue eliminado exitosamente.
+ */
 export const remove = async (id) => {
     let items = await getAll();
     items = items.filter(p => p.id !== id);

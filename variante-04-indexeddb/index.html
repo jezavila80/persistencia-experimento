@@ -36,14 +36,33 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="fechaLimite">Fecha Límite</label>
+                    <label for="fechaLimite">Fecha Límite (1er Pago)</label>
                     <input type="date" id="fechaLimite" class="form-control" required>
                 </div>
+                
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" id="es-meses">
+                        ¿Es pago a meses?
+                    </label>
+                </div>
+                
+                <div class="form-group" id="meses-container" style="display: none;">
+                    <label for="cantidad-meses">Cantidad de Meses</label>
+                    <input type="number" id="cantidad-meses" class="form-control" placeholder="Ej. 6" min="2" max="72">
+                    <small style="color: var(--text-secondary); font-size: 0.75rem; display: block; margin-top: 4px;">El monto se dividirá equitativamente por mes.</small>
+                </div>
+
                 <button type="submit" class="btn btn-primary">Agregar Pendiente</button>
             </form>
         </aside>
         
-        <main class="panel">
+        <section class="panel">
+            <h2 class="panel-title">Calendario de Vencimientos</h2>
+            <div id="calendar-container"></div>
+        </section>
+        
+        <main class="panel list-panel">
             <h2 class="panel-title">Lista de Pendientes</h2>
             <div class="stats-container">
                 <div class="stat-card">
@@ -53,6 +72,10 @@
                 <div class="stat-card">
                     <span>Total Pendiente</span>
                     <strong id="stat-pending-amount">$0.00</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Pagos Registrados</span>
+                    <strong id="stat-total-count">0</strong>
                 </div>
             </div>
             <ul id="payments-list" class="payments-list">

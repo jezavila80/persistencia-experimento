@@ -5,6 +5,10 @@
 
 const STORAGE_KEY = 'pendientes_pago_v3';
 
+/**
+ * Obtiene todos los elementos de la lista de pendientes de pago.
+ * @returns {Promise<Array<Object>>} Una promesa que se resuelve con un array de objetos.
+ */
 export const getAll = async () => {
     const data = sessionStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : [];

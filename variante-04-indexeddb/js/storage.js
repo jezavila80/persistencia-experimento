@@ -10,6 +10,10 @@ const STORE_NAME = 'payments';
 
 let dbInstance = null;
 
+/**
+ * 
+ * @returns 
+ */
 const initDB = () => {
     return new Promise((resolve, reject) => {
         if (dbInstance) {
@@ -38,6 +42,9 @@ const initDB = () => {
     });
 };
 
+/**
+ * 
+ */
 export const getAll = async () => {
     const db = await initDB();
     return new Promise((resolve, reject) => {
@@ -85,7 +92,7 @@ export const update = async (id, updatedItem) => {
     return new Promise((resolve, reject) => {
         const transaction = db.transaction([STORE_NAME], 'readwrite');
         const store = transaction.objectStore(STORE_NAME);
-        
+
         const getRequest = store.get(id);
         getRequest.onsuccess = () => {
             const data = getRequest.result;
@@ -93,7 +100,7 @@ export const update = async (id, updatedItem) => {
                 reject(new Error("Elemento no encontrado en IndexedDB"));
                 return;
             }
-            
+
             const newData = { ...data, ...updatedItem };
             const updateRequest = store.put(newData);
             updateRequest.onsuccess = () => resolve(newData);
@@ -120,7 +127,7 @@ export const togglePaid = async (id) => {
     return new Promise((resolve, reject) => {
         const transaction = db.transaction([STORE_NAME], 'readwrite');
         const store = transaction.objectStore(STORE_NAME);
-        
+
         const getRequest = store.get(id);
         getRequest.onsuccess = () => {
             const data = getRequest.result;
@@ -128,7 +135,7 @@ export const togglePaid = async (id) => {
                 reject(new Error("Elemento no encontrado en IndexedDB"));
                 return;
             }
-            
+
             data.pagado = !data.pagado;
             const updateRequest = store.put(data);
             updateRequest.onsuccess = () => resolve(data);
