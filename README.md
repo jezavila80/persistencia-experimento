@@ -63,6 +63,9 @@ persistencia-experimento/
 | **03. `sessionStorage`** | ✅ Sí | ❌ No | ❌ No | ~5 MB | Pasos de formularios multi-pantalla, workflows estrictos en sesión. |
 | **04. `IndexedDB`** | ✅ Sí | ✅ Sí | ✅ Sí | Cientos de MB / GB | Progressive Web Apps (PWA), Offline-First Apps, Cache masivo. |
 
+> [!IMPORTANT]  
+> **Nota importante sobre IndexedDB:** Los datos guardados para la variante IndexedDB están ligados al puerto de ejecución local. Esto significa que si el servidor está abierto en un puerto `3000`, los datos estarán visibles solamente en ese puerto. Si posteriormente se levanta o cambia al puerto `9090` (u otro), no estarán los datos anteriores, y así sucesivamente (ya que el navegador lo detecta como un origen nuevo).
+
 ## Pasos de Instalación y Ejecución Local
 
 Dado que el código se fragmentó como **ES Modules** para emular una arquitectura empresarial sin bundlers como Webpack/Vite, no puedes hacer doble clic en los `.html`. Es necesario servir el proyecto vía HTTP.
