@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PendingPayment",
+  "description": "Esquema que representa la entidad de un pago pendiente o parcialidad.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Identificador único."
+    },
+    "descripcion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "monto": {
+      "type": "number",
+      "minimum": 0.01,
+      "description": "Monto de esta parcialidad."
+    },
+    "prioridad": {
+      "type": "string",
+      "enum": ["alta", "media", "baja"]
+    },
+    "fechaLimite": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de vencimiento en formato YYYY-MM-DD."
+    },
+    "pagado": {
+      "type": "boolean"
+    },
+    "mesActual": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "totalMeses": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "id",
+    "descripcion",
+    "monto",
+    "prioridad",
+    "fechaLimite",
+    "pagado"
+  ]
+}
